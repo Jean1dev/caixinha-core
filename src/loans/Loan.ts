@@ -12,6 +12,19 @@ import { CreateLoanInput, FromBoxInput } from "./loan.types"
 // The difference stays in the remaining amount and is due with the last installment.
 export const INSTALLMENT_SHORTFALL_TOLERANCE_IN_CENTS = 100
 
+export type InstallmentStatus = 'paid' | 'partial' | 'pending' | 'overdue'
+
+export interface InstallmentScheduleItem {
+    number: number
+    billingDate: Date
+    value: number
+    paidAmount: number
+    remainingAmount: number
+    status: InstallmentStatus
+    // Negative when the installment is past due, 0 on the due day.
+    daysUntilDue: number
+}
+
 export class Loan {
     private readonly member: Member
     private readonly memberName: string
@@ -353,6 +366,67 @@ export class Loan {
             getCalendarDayNumber(today, timeZone) - getCalendarDayNumber(nextUnpaidBillingDate, timeZone),
             0
         )
+    }
+
+    // Splits the loan into its installments and allocates the payments
+    // chronologically, oldest installment first. Uses the same rule as
+    // nextUnpaidBillingDate: regular installments are totalValue / n, the last
+    // one takes the rounding remainder, and a non-final installment counts as
+    // paid when the shortfall is within INSTALLMENT_SHORTFALL_TOLERANCE_IN_CENTS.
+    public installmentsSchedule(today = new Date(), timeZone = 'America/Sao_Paulo'): InstallmentScheduleItem[] {
+        const count = this.billingDates?.length || 0
+        if (!count) {
+            return []
+        }
+
+        const totalValueInCents = Math.round(this._totalValue * 100)
+        const totalPaidInCents = Math.round(this.totalPayments * 100)
+        const regularInstallmentInCents = Math.round(totalValueInCents / count)
+        const todayNumber = getCalendarDayNumber(today, timeZone)
+        let availablePaymentInCents = this._isPaidOff
+            ? Math.max(totalPaidInCents, totalValueInCents)
+            : totalPaidInCents
+
+        return this.billingDates.map((billingDate, index) => {
+            const isLast = index === count - 1
+            const valueInCents = isLast
+                ? Math.max(totalValueInCents - regularInstallmentInCents * (count - 1), 0)
+                : regularInstallmentInCents
+            const paidInCents = Math.min(Math.max(availablePaymentInCents, 0), valueInCents)
+            availablePaymentInCents -= paidInCents
+
+            const fullyPaid = isLast
+                ? paidInCents >= valueInCents
+                : paidInCents >= valueInCents - INSTALLMENT_SHORTFALL_TOLERANCE_IN_CENTS
+            const daysUntilDue = getCalendarDayNumber(billingDate, timeZone) - todayNumber
+
+            let status: InstallmentStatus = 'pending'
+            if (fullyPaid) status = 'paid'
+            else if (daysUntilDue < 0) status = 'overdue'
+            else if (paidInCents > 0) status = 'partial'
+
+            return {
+                number: index + 1,
+                billingDate,
+                value: valueInCents / 100,
+                paidAmount: paidInCents / 100,
+                remainingAmount: (valueInCents - paidInCents) / 100,
+                status,
+                daysUntilDue
+            }
+        })
+    }
+
+    public get _description() {
+        return this.description
+    }
+
+    public get isRefused(): boolean {
+        return Boolean(this.refusedReason)
+    }
+
+    public get _refusedReason(): RefusedReason | undefined {
+        return this.refusedReason
     }
 
     public get isOverdue(): boolean {

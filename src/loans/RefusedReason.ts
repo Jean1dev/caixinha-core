@@ -25,6 +25,18 @@ export class RefusedReason {
         this.createdAt = new Date()
     }
 
+    public get _reason() {
+        return this.reason
+    }
+
+    public get _member() {
+        return this.member
+    }
+
+    public get _createdAt() {
+        return this.createdAt
+    }
+
     validate() {
         if (!this.member) {
             throw new DomainError('Member is required')
