@@ -1,18 +1,14 @@
-import { Member } from "./members/Member"
-import { Box } from "./boxes/Box"
-import { Deposit } from "./deposits/Deposit"
-import { Loan, INSTALLMENT_SHORTFALL_TOLERANCE_IN_CENTS } from "./loans/Loan"
-import { Payment } from "./payment/Payment"
-import { FullDataMember } from "./members/FullDataMember"
-import { Renegotiation } from "./renegotiations/Renegotiation"
-
-export {
-    Member,
-    Box,
-    Deposit,
-    Loan,
-    Payment,
-    FullDataMember,
-    Renegotiation,
-    INSTALLMENT_SHORTFALL_TOLERANCE_IN_CENTS
-}
+export { Member } from "./members/Member"
+export { Box } from "./boxes/Box"
+export { Deposit } from "./deposits/Deposit"
+export { Loan, INSTALLMENT_SHORTFALL_TOLERANCE_IN_CENTS } from "./loans/Loan"
+export type { InstallmentScheduleItem, InstallmentStatus } from "./loans/Loan"
+export type {
+    LoanSituation,
+    LoanReportItem,
+    LoansReportSummary,
+    LoansByBoxReport
+} from "./boxes/useCase/ReportLoansByBox"
+export { Payment } from "./payment/Payment"
+export { FullDataMember } from "./members/FullDataMember"
+export { Renegotiation } from "./renegotiations/Renegotiation"

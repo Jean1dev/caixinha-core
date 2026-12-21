@@ -27,7 +27,7 @@ export class PerformanceValue {
         return p
     }
 
-    public validate(throwIFException = false): String[] {
+    public validate(throwIFException = false): string[] {
         const notificationMessages = []
 
         if (this.monthNumber < 1 || this.monthNumber > 12) {

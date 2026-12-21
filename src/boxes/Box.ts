@@ -192,7 +192,7 @@ export class Box {
         this.members.push(member)
     }
 
-    public validate(throwIFException = false): String[] {
+    public validate(throwIFException = false): string[] {
         const notificationMessages = []
 
         if (this.currentBalance.val < 0) {

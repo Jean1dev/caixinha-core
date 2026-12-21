@@ -4,7 +4,7 @@ describe('Member class test', () => {
     it('should be create Member', () => {
         const name = 'jean'
         const member = new Member(name)
-        expect(member).not.toBe(null)
+        expect(member).not.toBeNull()
         expect(member.memberName).toBe(name)
     })
 
@@ -14,7 +14,7 @@ describe('Member class test', () => {
             name,
             email: 'jean@jean'
         })
-        expect(member).not.toBe(null)
+        expect(member).not.toBeNull()
         expect(member.memberName).toBe(name)
     })
 

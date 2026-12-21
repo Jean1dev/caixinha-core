@@ -1,4 +1,4 @@
-import fs from 'fs'
+import fs from 'node:fs'
 
 export function getDataMais30Dias() {
     const dataAtual = new Date();

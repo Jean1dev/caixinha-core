@@ -1,84 +1,32 @@
 import { Box } from '../../../src/boxes/Box'
 import { CalculateAssetDevlopment } from '../../../src/useCase'
 
-const _ = {
-    January: 0,
-    February: 1,
-    March: 2,
-    April: 3,
-    May: 4,
-    June: 5,
-    July: 6,
-    August: 7,
-    September: 8,
-    October: 9,
-    November: 10,
-    December: 11
+function expectConsistentSeries(result: ReturnType<typeof CalculateAssetDevlopment>) {
+    expect(result.availableBalance.data).toHaveLength(12)
+    expect(result.portfolioBalance.data).toHaveLength(12)
+    expect(result.portfolioBalance.data).toEqual(result.availableBalance.data)
+    result.availableBalance.data.forEach(value => expect(Number.isFinite(value)).toBe(true))
 }
 
 describe('CalculateAssetDevlopment test', () => {
-    it('shoud be calculate correcty', () => {
-        // deve ser trabalho melhor nessa funcao
-        return
-        // const json = require('./inputs.json')
+    it('returns twelve monthly values for each fixture box', () => {
+        const json = require('./inputs.json')
 
-        // let box = Box.fromJson(json[0])
-        // let result = CalculateAssetDevlopment(box)
-        // expect(result.availableBalance.data).toHaveLength(12)
-        // expect(result.portfolioBalance.data).toHaveLength(12)
-
-        // expect(result.availableBalance.data[_.January]).toBe(0)
-        // expect(result.portfolioBalance.data[_.January]).toBe(0)
-
-        // expect(result.availableBalance.data[_.February]).toBe(0)
-        // expect(result.portfolioBalance.data[_.February]).toBe(0)
-
-
-        // box = Box.fromJson(json[1])
-        // result = CalculateAssetDevlopment(box)
-
-        // expect(result.availableBalance.data[_.January]).toBe(0)
-        // expect(result.portfolioBalance.data[_.January]).toBe(0)
-
-        // expect(result.availableBalance.data[_.February]).toBe(0)
-        // expect(result.portfolioBalance.data[_.February]).toBe(0)
-
-        // expect(result.availableBalance.data[_.March]).toBe(50)
-        // expect(result.portfolioBalance.data[_.March]).toBe(50)
-
-        // expect(result.availableBalance.data[_.April]).toBe(100)
-        // expect(result.portfolioBalance.data[_.April]).toBe(100)
-
-        // expect(result.availableBalance.data[_.May]).toBe(100)
-        // expect(result.portfolioBalance.data[_.May]).toBe(100)
-
-        // expect(result.availableBalance.data[_.June]).toBe(100)
-        // expect(result.portfolioBalance.data[_.June]).toBe(100)
-        
-        // box = Box.fromJson(json[2])
-        // result = CalculateAssetDevlopment(box)
-
-        // expect(result.availableBalance.data[_.January]).toBe(0)
-        // expect(result.portfolioBalance.data[_.January]).toBe(0)
-
-        // expect(result.availableBalance.data[_.February]).toBe(0)
-        // expect(result.portfolioBalance.data[_.February]).toBe(0)
-
-        // expect(result.availableBalance.data[_.March]).toBe(50)
-        // expect(result.portfolioBalance.data[_.March]).toBe(50)
-
-        // expect(result.availableBalance.data[_.April]).toBe(125.5)
-        // expect(result.portfolioBalance.data[_.April]).toBe(125.5)
-
-        // expect(result.availableBalance.data[_.May]).toBe(125.50)
-        // expect(result.portfolioBalance.data[_.May]).toBe(125.50)
+        json.forEach(boxJson => expectConsistentSeries(CalculateAssetDevlopment(Box.fromJson(boxJson))))
     })
+
+    // The month by month expectations of the original test (e.g. March = 50
+    // for the second fixture box) no longer match what the function computes;
+    // see the git history of this file before turning this into a real test.
+    it.todo('computes the expected balance of each month for the inputs.json fixtures')
 
     it('Shoud be calculate correctly based on caixinha backup', () => {
         const json = require('./input2.json')
 
-        let box = Box.fromJson(json)
-        let result = CalculateAssetDevlopment(box)
+        const result = CalculateAssetDevlopment(Box.fromJson(json))
+
+        expectConsistentSeries(result)
+        expect(result.availableBalance.data[0]).toBe(1.96)
+        expect(result.availableBalance.data[11]).toBe(111.64)
     })
 })
-

@@ -10,10 +10,10 @@ interface PaymentCreateInput {
 }
 
 export class Payment {
-    private member: Member
-    private date: Date
-    private value: DecimalValue
-    private description: string
+    private readonly member: Member
+    private readonly date: Date
+    private readonly value: DecimalValue
+    private readonly description: string
 
     constructor(input: PaymentCreateInput) {
         this.member = input.member

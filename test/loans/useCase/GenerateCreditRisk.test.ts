@@ -12,7 +12,7 @@ describe('GenerateCreditRisk', () => {
         const json = require('../../boxes/useCase/input2.json')
         const box = Box.fromJson(json)
         const result = GenerateCreditRisk(box._loans, box._members)
-        expect(result.length).toBe(5)
+        expect(result).toHaveLength(5)
     })
 
     it('Should detect loans with late payments', () => {
@@ -33,7 +33,7 @@ describe('GenerateCreditRisk', () => {
         loan["payments"] = [payment]
         loan["totalValue"] = DecimalValue.from(100)
         loan["billingDates"] = [new Date('2024-01-01')]
-        expect(getLateLoans([loan]).length).toBe(1)
+        expect(getLateLoans([loan])).toHaveLength(1)
     })
 
     it('Should not detect fully paid loan', () => {
@@ -54,7 +54,7 @@ describe('GenerateCreditRisk', () => {
         loan["payments"] = [payment]
         loan["totalValue"] = DecimalValue.from(100)
         loan["billingDates"] = [new Date('2024-01-01')]
-        expect(getLateLoans([loan]).length).toBe(0)
+        expect(getLateLoans([loan])).toHaveLength(0)
     })
 
     it('Should detect loans with no payments and past due', () => {
@@ -74,7 +74,7 @@ describe('GenerateCreditRisk', () => {
         loan["payments"] = []
         loan["totalValue"] = DecimalValue.from(100)
         loan["billingDates"] = [new Date('2000-01-01')]
-        expect(getLateLoans([loan]).length).toBe(1)
+        expect(getLateLoans([loan])).toHaveLength(1)
     })
 
     it('Should not detect loans with no payments and not yet due', () => {
@@ -94,7 +94,7 @@ describe('GenerateCreditRisk', () => {
         loan["payments"] = []
         loan["totalValue"] = DecimalValue.from(100)
         loan["billingDates"] = [new Date('2999-01-01')]
-        expect(getLateLoans([loan]).length).toBe(0)
+        expect(getLateLoans([loan])).toHaveLength(0)
     })
 
     it('Should not consider a loan overdue during its due calendar day', () => {
@@ -140,7 +140,7 @@ describe('GenerateCreditRisk', () => {
         const futureDue = new Date()
         futureDue.setFullYear(futureDue.getFullYear() + 1)
         loan["billingDates"] = [futureDue]
-        expect(getLateLoans([loan]).length).toBe(0)
+        expect(getLateLoans([loan])).toHaveLength(0)
     })
 
     it('Should detect an active loan when an earlier installment is overdue', () => {

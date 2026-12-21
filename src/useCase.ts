@@ -7,6 +7,7 @@ import SuggestRenegotiationSimpleInterest from "./renegotiations/useCase/Suggest
 import AcceptRenegotiation from "./renegotiations/useCase/AcceptRenegotiation";
 import GetInactiveMembers from "./boxes/useCase/GetInactiveMembers";
 import SuggestManualRenegotiation from "./renegotiations/useCase/SuggestManualRenegotiation";
+import ReportLoansByBox from "./boxes/useCase/ReportLoansByBox";
 
 export {
     CalculateInstallmentsValue,
@@ -17,5 +18,6 @@ export {
     SuggestRenegotiationSimpleInterest,
     AcceptRenegotiation,
     GetInactiveMembers,
-    SuggestManualRenegotiation
+    SuggestManualRenegotiation,
+    ReportLoansByBox
 }

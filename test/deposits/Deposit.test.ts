@@ -17,7 +17,7 @@ describe('Deposit class test', () => {
         }
 
         const deposit = new Deposit(input)
-        expect(deposit).not.toBe(null)
+        expect(deposit).not.toBeNull()
         expect(input.value).toBe(deposit._value)
     })
 

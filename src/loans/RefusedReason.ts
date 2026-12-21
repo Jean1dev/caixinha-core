@@ -4,8 +4,8 @@ import { stringToDate } from "../utils";
 import { RefusedReasonJson } from "./loan.types";
 
 export class RefusedReason {
-    private member: Member
-    private reason: string
+    private readonly member: Member
+    private readonly reason: string
     private createdAt: Date
 
     static fromJson(input: RefusedReasonJson): RefusedReason {
@@ -23,6 +23,18 @@ export class RefusedReason {
         this.reason = reason
         this.validate()
         this.createdAt = new Date()
+    }
+
+    public get _reason() {
+        return this.reason
+    }
+
+    public get _member() {
+        return this.member
+    }
+
+    public get _createdAt() {
+        return this.createdAt
     }
 
     validate() {

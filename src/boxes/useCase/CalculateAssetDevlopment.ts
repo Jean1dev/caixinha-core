@@ -31,14 +31,7 @@ function groupElementsByMonth(elements: ValueWithMonth[]): ValueWithMonth[][] {
 }
 
 function verifyIfHadPositionInThatIndex(arr: ValueWithMonth[][], index: number): boolean {
-    let result = false
-    arr.forEach(it => {
-        const finded = it.find(iterator => iterator.month === index)
-        if (finded)
-            result = true
-    })
-
-    return result
+    return arr.some(it => it.some(iterator => iterator.month === index))
 }
 
 function getSumOfValueWithMonth(arr: ValueWithMonth[][], index: number): number {

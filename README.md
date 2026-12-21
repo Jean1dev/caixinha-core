@@ -16,3 +16,5 @@ Um empréstimo está atrasado quando a primeira parcela ainda não integralmente
 - Empréstimos quitados não possuem próxima parcela nem dias de atraso.
 
 `Loan.nextUnpaidBillingDate`, `Loan.calculateOverdueDays()` e `Loan.isOverdue` são a fonte canônica dessa regra. Fluxos de cobrança, listagem e renegociação devem consumir esses membros em vez de recalcular atraso de forma independente.
+
+`Loan.installmentsSchedule()` aplica a mesma regra parcela a parcela (valor, pago, faltante e status `paid`/`partial`/`pending`/`overdue`), e o use case `ReportLoansByBox` lista os empréstimos de uma caixinha com essas parcelas e um resumo — base da página de admin de gestão de empréstimos.

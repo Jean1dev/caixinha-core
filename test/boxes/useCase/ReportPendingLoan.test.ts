@@ -8,8 +8,8 @@ import { ReportPendingLoan } from "../../../src/useCase"
 describe('ReportPendingLoan', () => {
     it('Should be return empty report', () => {
         const report = ReportPendingLoan(new Box())
-        expect(report).not.toBe(null)
-        expect(report.length).toBe(0)
+        expect(report).not.toBeNull()
+        expect(report).toHaveLength(0)
     })
 
     it('Should be return a correctly report', () => {
@@ -35,8 +35,8 @@ describe('ReportPendingLoan', () => {
         loan.addApprove(member)
 
         let report = ReportPendingLoan(box)
-        expect(report).not.toBe(null)
-        expect(report.length).toBe(1)
+        expect(report).not.toBeNull()
+        expect(report).toHaveLength(1)
         expect(report[0].loanUid).toStrictEqual([loan.UUID])
         expect(report[0].member.memberName).toBe(member.memberName)
         expect(report[0].valuePending.val).toBe(26.25)
@@ -62,12 +62,12 @@ describe('ReportPendingLoan', () => {
         loan2.addApprove(member2)
 
         report = ReportPendingLoan(box)
-        expect(report).not.toBe(null)
-        expect(report.length).toBe(2)
+        expect(report).not.toBeNull()
+        expect(report).toHaveLength(2)
 
         const member2Case = report.find(i => i.member.memberName === member2.memberName)
         if (!member2Case) {
-            expect(member2Case).not.toBe(null)
+            expect(member2Case).not.toBeNull()
         }
 
         expect(member2Case?.loanUid).toStrictEqual([loan2.UUID])
@@ -78,8 +78,8 @@ describe('ReportPendingLoan', () => {
         const json = require('./input2.json')
         const box = Box.fromJson(json)
         const report = ReportPendingLoan(box)
-        expect(report).not.toBe(null)
-        expect(report.length).toBe(3)
+        expect(report).not.toBeNull()
+        expect(report).toHaveLength(3)
         expect(report[0].valuePending.val).toBe(805.8)
         expect(report[1].valuePending.val).toBe(357)
         expect(report[2].valuePending.val).toBe(663)
