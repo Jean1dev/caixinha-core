@@ -39,6 +39,24 @@ export function getDifferenceBetweenDates(date1, date2, unit = 'days') {
     }
 }
 
+export interface CalendarMonth {
+    year: number
+    month: number
+}
+
+export function getCalendarMonth(date: Date, timeZone = 'America/Sao_Paulo'): CalendarMonth {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone,
+        year: 'numeric',
+        month: '2-digit'
+    }).formatToParts(date)
+
+    return {
+        year: Number(parts.find(part => part.type === 'year').value),
+        month: Number(parts.find(part => part.type === 'month').value)
+    }
+}
+
 export function getCalendarDayNumber(date: Date, timeZone = 'America/Sao_Paulo'): number {
     const parts = new Intl.DateTimeFormat('en-CA', {
         timeZone,
