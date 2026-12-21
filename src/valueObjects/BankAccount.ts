@@ -1,6 +1,6 @@
 export class BankAccount {
-    private keysPix: string[]
-    private urlsQrCodePix: string[]
+    private readonly keysPix: string[]
+    private readonly urlsQrCodePix: string[]
 
     constructor(keysPix: string[], urlsQrCodePix: string[]) {
         this.keysPix = keysPix

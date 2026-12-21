@@ -83,7 +83,7 @@ describe('AcceptRenegotiation Test', () => {
             }
         )
 
-        expect(box._loans.length).toBe(1)
+        expect(box._loans).toHaveLength(1)
         expect(proposal['status']).toBe('FINISHED')
 
         expect(newLoan['installments']).toBe(3)

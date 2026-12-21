@@ -1,7 +1,7 @@
 import DomainError from "../error/DomainError"
 
 export class DecimalValue {
-    private value: number
+    private readonly value: number
 
     private constructor(value: number) {
         if (value === null || value === undefined) {

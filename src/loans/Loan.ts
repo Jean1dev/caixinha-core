@@ -133,14 +133,14 @@ export class Loan {
         if (this._member._email !== member._email)
             return false
 
-        if (this._isPaidOff || this.approved == false)
+        if (this._isPaidOff || !this.approved)
             return true
 
         return false
     }
 
     public thisMemberCanCanceledThisLoan(): boolean {
-        if (this._isPaidOff || this.approved == false)
+        if (this._isPaidOff || !this.approved)
             return true
 
         return false
@@ -234,7 +234,7 @@ export class Loan {
         this.billingDates = [dateIn30Days]
     }
 
-    public validate(throwIFException = false): String[] {
+    public validate(throwIFException = false): string[] {
         const notificationMessages = []
 
         if (this.valueRequested.val < 0) {

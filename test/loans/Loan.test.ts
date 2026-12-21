@@ -31,7 +31,7 @@ describe('Loan class test', () => {
         }
 
         const loan = new Loan(input)
-        expect(loan).not.toBe(null)
+        expect(loan).not.toBeNull()
         expect(loan.listOfBillingDates[0].getDate()).toBe(getDataMais30Dias().getDate())
 
         loan.addApprove(carlos)
@@ -303,7 +303,7 @@ describe('Loan class test', () => {
         }
 
         const loan = Loan.fromBox(boxJson)
-        expect(loan['payments'].length).toBe(1)
+        expect(loan['payments']).toHaveLength(1)
         expect(loan._remainingAmount).toBe(25)
     })
 

@@ -16,10 +16,10 @@ export interface FromBoxInput {
 }
 
 export class Deposit {
-    private date: Date
-    private member: Member
-    private memberName: String
-    private value: DecimalValue
+    private readonly date: Date
+    private readonly member: Member
+    private readonly memberName: string
+    private readonly value: DecimalValue
     private bankReceipt: BankReceipt
 
     constructor(input: CreateDepositInput) {
@@ -36,7 +36,7 @@ export class Deposit {
             this.bankReceipt = new BankReceipt(url)
     }
 
-    public validate(throwIFException = false): String[] {
+    public validate(throwIFException = false): string[] {
         const notificationMessages = []
 
         if (this.value.val <= 0) {

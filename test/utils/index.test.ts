@@ -8,7 +8,7 @@ describe('utils/index', () => {
 
     it('stringToDate should parse string to Date', () => {
         const d = stringToDate('2024-01-01T00:00:00Z')
-        expect(d instanceof Date).toBe(true)
+        expect(d).toBeInstanceOf(Date)
         expect(d.toISOString()).toBe('2024-01-01T00:00:00.000Z')
     })
 
@@ -20,28 +20,15 @@ describe('utils/index', () => {
         expect(d.getTime()).toBeLessThanOrEqual(after + 5_000)
     })
 
-    it('getDifferenceBetweenDates should compute days', () => {
+    it.each([
+        ['days', '2024-01-11T00:00:00Z'],
+        ['hours', '2024-01-01T10:30:00Z'],
+        ['minutes', '2024-01-01T00:10:30Z'],
+        ['seconds', '2024-01-01T00:00:10Z']
+    ])('getDifferenceBetweenDates should compute %s', (unit, end) => {
         const d1 = new Date('2024-01-01T00:00:00Z')
-        const d2 = new Date('2024-01-11T00:00:00Z')
-        expect(getDifferenceBetweenDates(d1, d2, 'days')).toBe(10)
-    })
-
-    it('getDifferenceBetweenDates should compute hours', () => {
-        const d1 = new Date('2024-01-01T00:00:00Z')
-        const d2 = new Date('2024-01-01T10:30:00Z')
-        expect(getDifferenceBetweenDates(d1, d2, 'hours')).toBe(10)
-    })
-
-    it('getDifferenceBetweenDates should compute minutes', () => {
-        const d1 = new Date('2024-01-01T00:00:00Z')
-        const d2 = new Date('2024-01-01T00:10:30Z')
-        expect(getDifferenceBetweenDates(d1, d2, 'minutes')).toBe(10)
-    })
-
-    it('getDifferenceBetweenDates should compute seconds', () => {
-        const d1 = new Date('2024-01-01T00:00:00Z')
-        const d2 = new Date('2024-01-01T00:00:10Z')
-        expect(getDifferenceBetweenDates(d1, d2, 'seconds')).toBe(10)
+        const d2 = new Date(end)
+        expect(getDifferenceBetweenDates(d1, d2, unit)).toBe(10)
     })
 
     it('getDifferenceBetweenDates should return null for invalid unit', () => {

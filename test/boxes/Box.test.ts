@@ -58,7 +58,7 @@ describe('Box class test', () => {
         const json = require('./box.json')
         const box = Box.fromJson(json)
         expect(json['currentBalance']['value']).toBe(box.balance)
-        expect(json['members'].length).toBe(box.totalMembers)
+        expect(json['members']).toHaveLength(box.totalMembers)
     })
 
     it('shoud be add many bank accounts', () => {
@@ -66,6 +66,9 @@ describe('Box class test', () => {
         box.addBankAccount('pix', 'qrcode')
         box.addBankAccount('pix', 'qrcode')
         box.addBankAccount('pix', null)
+
+        expect(box['bankAccount']['keysPix']).toEqual(['pix', 'pix', 'pix'])
+        expect(box['bankAccount']['urlsQrCodePix']).toEqual(['qrcode', 'qrcode'])
     })
 
     it('should be abble to make payment from box json', () => {
@@ -200,15 +203,15 @@ describe('Box class test', () => {
         const loan = new Loan(input)
         loan.addApprove(owner)
         box.makeLoan(loan)
-        expect(box._loans.length).toBe(1)
+        expect(box._loans).toHaveLength(1)
 
         // Dono remove o empréstimo
         box.memberTryRemoveLoan(owner, loan.UUID)
-        expect(box._loans.length).toBe(0)
+        expect(box._loans).toHaveLength(0)
 
         // Adiciona novamente para testar não-dono
         box.makeLoan(loan)
         expect(() => box.memberTryRemoveLoan(notOwner, loan.UUID)).toThrow('You are not the owner of this loan')
-        expect(box._loans.length).toBe(1)
+        expect(box._loans).toHaveLength(1)
     })
 })

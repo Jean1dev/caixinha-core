@@ -75,10 +75,7 @@ function calculateTotalInterestPercent(box: Box): number {
 }
 
 function isNotValid(nu: number): boolean {
-    if (isNaN(nu) || !isFinite(nu)) 
-        return true
-
-    return false
+    return !Number.isFinite(nu)
 }
 
 export default function CalculatePercentDevlopment(box: Box): IResultPercentDevlopment {

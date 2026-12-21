@@ -21,7 +21,7 @@ export class Member {
         return m
     }
 
-    public validate(throwIFException = false): String[] {
+    public validate(throwIFException = false): string[] {
         const notificationMessages = []
         if (!this.name || this.name.trim() === '') {
             notificationMessages.push('Name cannot be null or empty')

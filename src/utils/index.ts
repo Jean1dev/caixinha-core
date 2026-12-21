@@ -1,4 +1,4 @@
-import crypto from 'crypto'
+import crypto from 'node:crypto'
 
 export function generateUUID() {
     const uuid = crypto.randomBytes(16);
