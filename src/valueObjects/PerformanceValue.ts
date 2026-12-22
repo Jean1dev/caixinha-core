@@ -50,6 +50,10 @@ export class PerformanceValue {
         return this.monthNumber
     }
 
+    public get year() {
+        return this.yearNumber
+    }
+
     public get _value() {
         return this.value
     }

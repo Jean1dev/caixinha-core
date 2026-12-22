@@ -1,140 +1,96 @@
-import { PerformanceValue } from "../../valueObjects/PerformanceValue";
+import { CalendarMonth, getCalendarMonth, roundToCents } from "../../utils";
 import { Box } from "../Box";
 
+// One value per month of the current calendar year, January first. Months
+// after the current one are null: they have not happened yet.
 export interface OutputAssetDevelopment {
     availableBalance: {
-        data: number[]
+        data: (number | null)[]
     },
     portfolioBalance: {
-        data: number[]
+        data: (number | null)[]
     }
 }
 
-interface ValueWithMonth {
+export interface AssetDevelopmentOptions {
+    today?: Date
+    timeZone?: string
+}
+
+interface DatedValue {
     value: number
-    month: number
+    key: number
 }
 
-function groupElementsByMonth(elements: ValueWithMonth[]): ValueWithMonth[][] {
-    const groupedElements = {};
-    elements.forEach(it => {
-        const month = it.month;
-
-        if (groupedElements[month]) {
-            groupedElements[month].push(it);
-        } else {
-            groupedElements[month] = [it];
-        }
-    });
-
-    return Object.values(groupedElements);
+function monthKey({ year, month }: CalendarMonth): number {
+    return year * 12 + (month - 1)
 }
 
-function verifyIfHadPositionInThatIndex(arr: ValueWithMonth[][], index: number): boolean {
-    return arr.some(it => it.some(iterator => iterator.month === index))
+function sumUntil(values: DatedValue[], key: number): number {
+    return values
+        .filter(it => it.key <= key)
+        .reduce((sum, it) => sum + it.value, 0)
 }
 
-function getSumOfValueWithMonth(arr: ValueWithMonth[][], index: number): number {
-    return arr
-        .flatMap(it => it)
-        .filter(it => it.month === index)
-        .map(it => it.value)
-        .reduce((sum, value) => sum + value, 0)
-}
+// portfolioBalance: deposits plus performance up to the end of each month.
+// availableBalance: portfolio minus approved loans plus loan payments
+// received up to the end of each month. Both include everything before
+// January, so January starts from the real balance, not from zero.
+export default function CalculateAssetDevlopment(
+    box: Box,
+    options: AssetDevelopmentOptions | number = {}
+): OutputAssetDevelopment {
+    // Older callers pass the current month number; it carries no information.
+    const { today = new Date(), timeZone = 'America/Sao_Paulo' } =
+        typeof options === 'object' && options !== null ? options : {}
 
-function ifFindPerformanceInThisMonthSum(performanceList: PerformanceValue[], total: number, month: number): number {
-    const totalPerformance = performanceList
-        .filter(it => it.month === month)
-        .map(it => it._value.val)
-        .reduce((sum, value) => sum + value, 0)
+    const keyOf = (date: Date) => monthKey(getCalendarMonth(date, timeZone))
+    const current = getCalendarMonth(today, timeZone)
+    const currentKey = monthKey(current)
 
-    return total + totalPerformance
-}
+    const deposits: DatedValue[] = box._deposits.map(it => ({
+        value: it._value,
+        key: keyOf(it._date)
+    }))
 
-function verifyIfRegisterIsUntil12MonthsLater(_date: Date): boolean {
-    const today = new Date()
-    today.setFullYear(today.getFullYear() - 1)
+    const performance: DatedValue[] = (box._performance || []).map(it => ({
+        value: it._value.val,
+        key: monthKey({ year: it.year, month: it.month })
+    }))
 
-    if (_date >= today) {
-        return true
-    }
+    const approvedLoans = box._loans.filter(it => it.isApproved)
 
-    return false
-}
+    const loans: DatedValue[] = approvedLoans.map(it => ({
+        value: it.value,
+        key: keyOf(it._date)
+    }))
 
-export default function CalculateAssetDevlopment(box: Box): OutputAssetDevelopment {
+    const payments: DatedValue[] = approvedLoans.flatMap(it =>
+        it._payments.map(payment => ({
+            value: payment._value,
+            key: keyOf(payment._date)
+        }))
+    )
+
     const output: OutputAssetDevelopment = {
-        availableBalance: {
-            data: []
-        },
-        portfolioBalance: {
-            data: []
-        }
+        availableBalance: { data: [] },
+        portfolioBalance: { data: [] }
     }
-    const deposits: ValueWithMonth[] = box._deposits
-        .filter(it => verifyIfRegisterIsUntil12MonthsLater(it._date))
-        .map(it => ({
-            value: it._value,
-            month: it._date.getMonth() + 1
-        }))
 
-    const loans: ValueWithMonth[] = box._loans
-        .filter(it => it.isApproved)
-        .filter(it => verifyIfRegisterIsUntil12MonthsLater(it._date))
-        .map(it => ({
-            value: it.value,
-            month: it._date.getMonth() + 1
-        }))
+    for (let month = 1; month <= 12; month++) {
+        const key = monthKey({ year: current.year, month })
 
-    const payments: ValueWithMonth[] = box._loans
-        .filter(it => it._isPaidOff)
-        .filter(it => verifyIfRegisterIsUntil12MonthsLater(it._date))
-        .flatMap(it => {
-            const pays = it._payments.map(jit => ({
-                value: jit._value,
-                month: jit._date.getMonth() + 1
-            }))
-
-            return pays
-        })
-
-    const depositsGrouped = groupElementsByMonth(deposits)
-    const loansGrouped = groupElementsByMonth(loans)
-    const paymentsGrouped = groupElementsByMonth(payments)
-
-    let totalLoans = 0, totalAsset = 0, totalPayments = 0
-    let index = 1
-    while (index < 13) {
-        let valueDeposit: number = 0, valueLoan: number = 0, valuePayment: number = 0
-
-        if (verifyIfHadPositionInThatIndex(depositsGrouped, index)) {
-            valueDeposit = getSumOfValueWithMonth(depositsGrouped, index)
-            totalAsset += valueDeposit
+        if (key > currentKey) {
+            output.portfolioBalance.data.push(null)
+            output.availableBalance.data.push(null)
+            continue
         }
 
-        if (verifyIfHadPositionInThatIndex(loansGrouped, index)) {
-            valueLoan = getSumOfValueWithMonth(loansGrouped, index)
-            totalLoans += valueLoan
-        }
+        const portfolio = sumUntil(deposits, key) + sumUntil(performance, key)
+        const available = portfolio - sumUntil(loans, key) + sumUntil(payments, key)
 
-        if (verifyIfHadPositionInThatIndex(paymentsGrouped, index)) {
-            valuePayment = getSumOfValueWithMonth(paymentsGrouped, index)
-            totalPayments += valuePayment
-        }
-
-        if (box._performance) {
-            totalAsset = ifFindPerformanceInThisMonthSum(box._performance, totalAsset, index)
-        }
-
-        if (totalAsset == 0) {
-            output.portfolioBalance.data.push(0)
-        } else {
-            output.portfolioBalance.data.push(totalAsset)
-        }
-
-        output.availableBalance.data.push(totalAsset - totalLoans + totalPayments)
-
-        index++
+        output.portfolioBalance.data.push(roundToCents(portfolio))
+        output.availableBalance.data.push(roundToCents(available))
     }
 
     return output
